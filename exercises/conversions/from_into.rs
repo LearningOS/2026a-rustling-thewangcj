@@ -40,10 +40,38 @@ impl Default for Person {
 // If while parsing the age, something goes wrong, then return the default of
 // Person Otherwise, then return an instantiated Person object with the results
 
-// I AM NOT DONE
-
 impl From<&str> for Person {
     fn from(s: &str) -> Person {
+        // 1. 空字符串直接返回默认值
+        if s.is_empty() {
+            return Person::default();
+        }
+
+        // 2. 按逗号切分
+        let mut parts = s.split(',');
+
+        // 3. 第一个元素作为 name
+        let name = parts.next().unwrap_or("").trim();
+
+        // 4. name 为空则返回默认值
+        if name.is_empty() {
+            return Person::default();
+        }
+
+        // 5. 另一个元素解析为 usize 作为 age，失败则返回默认值
+        let age_str = parts.next().unwrap_or("").trim();
+
+        // 如果还有多余字段（第三个元素存在），视为非法格式
+        if parts.next().is_some() {
+            return Person::default();
+        }
+        match age_str.parse::<usize>() {
+            Ok(age) => Person {
+                name: name.to_string(),
+                age,
+            },
+            Err(_) => Person::default(),
+        }
     }
 }
 
